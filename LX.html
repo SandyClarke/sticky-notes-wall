@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>鑫</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鑫 - 粉色光粒子爱心特效</title>
     <style>
         * {
             box-sizing: border-box;
@@ -299,8 +299,9 @@
     <div id="board"></div>
 
     <script>
-        // 粉色光粒子跳动爱心特效
-        function createHeartEffect() {
+        // 页面加载完成后启动爱心特效
+        window.addEventListener('load', function() {
+            // 粉色光粒子跳动爱心特效
             const heartEffect = document.getElementById('heart-effect');
             const heartCanvas = document.getElementById('heart-canvas');
             const heartText = document.querySelector('.heart-text');
@@ -328,8 +329,8 @@
                     this.opacity = 0;
                     this.arrived = false;
                     this.pulse = Math.random() * Math.PI * 2;
-                    this.originalSize = size; // 保存原始大小
-                    this.delay = Math.random() * 60; // 添加延迟效果
+                    this.originalSize = size;
+                    this.delay = Math.random() * 60;
                     this.active = false;
                 }
                 
@@ -341,7 +342,6 @@
                     
                     this.active = true;
                     
-                    // 如果粒子还未到达目标位置
                     if (!this.arrived) {
                         const dx = this.targetX - this.x;
                         const dy = this.targetY - this.y;
@@ -356,13 +356,11 @@
                             this.y += (dy / distance) * this.speed;
                         }
                         
-                        // 逐渐增加不透明度
                         if (this.opacity < 1) {
                             this.opacity += 0.02;
                         }
                     } else {
-                        // 粒子到达后，增加脉动效果
-                        this.pulse += 0.015; // 进一步减慢脉动速度
+                        this.pulse += 0.015;
                         this.size = this.originalSize + Math.sin(this.pulse) * 0.3;
                     }
                 }
@@ -380,38 +378,32 @@
                 }
             }
             
-            // 创建爱心形状的点 - 优化实心填充
+            // 创建爱心形状的点
             function createHeartPoints(centerX, centerY, size, pointCount) {
                 const points = [];
-                
-                // 使用分层填充策略
-                const layers = 5; // 分层数
+                const layers = 5;
                 const pointsPerLayer = Math.floor(pointCount / layers);
                 
                 for (let layer = 0; layer < layers; layer++) {
-                    const layerSize = size * (1 - layer * 0.15); // 每层逐渐减小
+                    const layerSize = size * (1 - layer * 0.15);
                     
                     for (let i = 0; i < pointsPerLayer; i++) {
-                        // 使用更均匀的分布
                         const t = Math.random() * Math.PI * 2;
                         const r = Math.sqrt(Math.random()) * layerSize;
                         
-                        // 爱心参数方程
                         const x = 16 * Math.pow(Math.sin(t), 3);
                         const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
                         
-                        // 将点限制在爱心形状内
                         const scaleFactor = r / Math.sqrt(x*x + y*y);
                         
                         points.push({
                             x: centerX + x * scaleFactor * 0.4,
                             y: centerY + y * scaleFactor * 0.4,
-                            layer: layer // 记录层级用于延迟效果
+                            layer: layer
                         });
                     }
                 }
                 
-                // 添加额外点填满空隙
                 const extraPoints = pointCount - points.length;
                 for (let i = 0; i < extraPoints; i++) {
                     const t = Math.random() * Math.PI * 2;
@@ -437,34 +429,33 @@
             const centerX = window.innerWidth / 2;
             const centerY = window.innerHeight / 2;
             const heartSize = Math.min(window.innerWidth, window.innerHeight) * 0.06;
-            const pointCount = 1200; // 进一步增加粒子数量
+            const pointCount = 1200;
             
             const heartPoints = createHeartPoints(centerX, centerY, heartSize, pointCount);
             
             for (let i = 0; i < pointCount; i++) {
                 const point = heartPoints[i];
-                // 粒子从随机位置开始
                 const startX = centerX + (Math.random() - 0.5) * window.innerWidth;
                 const startY = centerY + (Math.random() - 0.5) * window.innerHeight;
                 
-                const size = Math.random() * 1.5 + 0.8; // 调整粒子大小
-                const color = `hsl(${330 + Math.random() * 30}, ${80 + Math.random() * 20}%, ${60 + Math.random() * 15}%)`; // 更丰富的粉色系
+                const size = Math.random() * 1.5 + 0.8;
+                const color = `hsl(${330 + Math.random() * 30}, ${80 + Math.random() * 20}%, ${60 + Math.random() * 15}%)`;
                 const speed = Math.random() * 1.5 + 0.5;
                 
                 const particle = new Particle(startX, startY, point.x, point.y, size, color, speed);
-                particle.delay = point.layer * 10 + Math.random() * 20; // 根据层级设置延迟
+                particle.delay = point.layer * 10 + Math.random() * 20;
                 particles.push(particle);
             }
             
             // 动画循环
-            let animationPhase = 0; // 0: 形成爱心, 1: 跳动, 2: 消散
+            let animationPhase = 0;
             let beatCount = 0;
             const maxBeats = 3;
             let scale = 1;
             let beatDirection = 1;
             let animationId = null;
             let startTime = null;
-            const formDuration = 3000; // 形成阶段持续时间(毫秒)
+            const formDuration = 3000;
             
             function animateHeart(timestamp) {
                 if (!startTime) startTime = timestamp;
@@ -473,7 +464,6 @@
                 ctx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
                 
                 if (animationPhase === 0) {
-                    // 形成爱心阶段 - 使用时间控制而非全部到达
                     let allArrived = true;
                     let activeCount = 0;
                     
@@ -490,16 +480,13 @@
                         }
                     }
                     
-                    // 根据时间或完成度进入下一阶段
                     if (elapsed > formDuration || (allArrived && activeCount > pointCount * 0.95)) {
                         animationPhase = 1;
                         startTime = timestamp;
-                        // 显示爱心文字
                         heartText.classList.add('visible');
                     }
                 } else if (animationPhase === 1) {
-                    // 跳动阶段 - 进一步减慢跳动速度
-                    scale += 0.002 * beatDirection; // 进一步减慢跳动速度
+                    scale += 0.002 * beatDirection;
                     
                     if (scale >= 1.08) {
                         beatDirection = -1;
@@ -513,7 +500,6 @@
                         }
                     }
                     
-                    // 应用缩放效果
                     for (const particle of particles) {
                         if (particle.arrived) {
                             const dx = particle.x - centerX;
@@ -529,11 +515,9 @@
                         particle.draw();
                     }
                 } else if (animationPhase === 2) {
-                    // 消散阶段
                     let allFaded = true;
                     
                     for (const particle of particles) {
-                        // 粒子向外扩散
                         const dx = particle.x - centerX;
                         const dy = particle.y - centerY;
                         const distance = Math.sqrt(dx * dx + dy * dy);
@@ -542,7 +526,6 @@
                         particle.x += Math.cos(angle) * (1 + distance * 0.002);
                         particle.y += Math.sin(angle) * (1 + distance * 0.002);
                         
-                        // 逐渐减小不透明度
                         particle.opacity -= 0.008;
                         
                         if (particle.opacity > 0) {
@@ -552,35 +535,29 @@
                         particle.draw();
                     }
                     
-                    // 爱心文字也淡出
                     heartText.style.opacity = Math.max(0, parseFloat(heartText.style.opacity || 1) - 0.008);
                     
-                    // 所有粒子消散后结束特效
                     if (allFaded || elapsed > 3000) {
                         heartEffect.classList.add('hidden');
                         
-                        // 停止动画循环
                         if (animationId) {
                             cancelAnimationFrame(animationId);
                         }
                         
-                        // 完全移除特效容器
                         setTimeout(() => {
                             heartEffect.remove();
-                            // 开始花瓣雨和便签墙
                             startMainContent();
                         }, 1500);
                         return;
                     }
                 }
                 
-                // 继续动画循环
                 animationId = requestAnimationFrame(animateHeart);
             }
             
             // 启动爱心动画
             animationId = requestAnimationFrame(animateHeart);
-        }
+        });
         
         // 开始主内容（花瓣雨和便签墙）
         function startMainContent() {
@@ -617,11 +594,11 @@
                 
                 getRandomColor() {
                     const colors = [
-                        'rgba(255, 182, 193, {opacity})', // 粉色
-                        'rgba(255, 215, 168, {opacity})', // 浅橙色
-                        'rgba(217, 242, 217, {opacity})', // 浅绿色
-                        'rgba(229, 215, 255, {opacity})', // 浅紫色
-                        'rgba(199, 240, 255, {opacity})', // 浅蓝色
+                        'rgba(255, 182, 193, {opacity})',
+                        'rgba(255, 215, 168, {opacity})',
+                        'rgba(217, 242, 217, {opacity})',
+                        'rgba(229, 215, 255, {opacity})',
+                        'rgba(199, 240, 255, {opacity})',
                     ];
                     const color = colors[Math.floor(Math.random() * colors.length)];
                     return color.replace('{opacity}', this.opacity);
@@ -632,7 +609,6 @@
                     this.y += this.speedY;
                     this.rotation += this.rotationSpeed;
                     
-                    // 如果花瓣飘出屏幕，重置它
                     if (this.y > canvas.height || this.x < -20 || this.x > canvas.width + 20) {
                         this.reset();
                     }
@@ -643,7 +619,6 @@
                     ctx.translate(this.x, this.y);
                     ctx.rotate(this.rotation * Math.PI / 180);
                     
-                    // 绘制花瓣形状（简单的椭圆）
                     ctx.fillStyle = this.color;
                     ctx.beginPath();
                     ctx.ellipse(0, 0, this.size, this.size/1.5, 0, 0, Math.PI * 2);
@@ -655,7 +630,7 @@
             
             // 创建花瓣
             const petals = [];
-            const petalCount = 30; // 花瓣数量
+            const petalCount = 30;
             
             for (let i = 0; i < petalCount; i++) {
                 petals.push(new Petal());
@@ -677,7 +652,7 @@
             animatePetals();
 
             // 原便签墙代码
-            const board = document.getElementById('board')
+            const board = document.getElementById('board');
             const messages = [
                 '保持好心情',
                 '多喝水哦',
@@ -696,7 +671,7 @@
                 '每天都要元气满满',
                 '今天也要好好爱自己',
                 '适当休息一下'
-            ]
+            ];
 
             const colors = [
                 '#ffe0e3',
@@ -707,172 +682,170 @@
                 '#f9f7d9',
                 '#d2f0f8',
                 '#ffd4f5'
-            ]
+            ];
 
-            const cardStates = new WeakMap()
-            // Reserve a very high层级给全屏卡片，避免被后续元素覆盖
-            const MAXIMIZED_LAYER = 1000000
-            let activeMaximizedCard = null
+            const cardStates = new WeakMap();
+            const MAXIMIZED_LAYER = 1000000;
+            let activeMaximizedCard = null;
             let isMobile =
                 window.matchMedia('(pointer: coarse)').matches ||
-                window.innerWidth <= 768
-            const maxCards = isMobile ? 120 : 180 // 限制 DOM 节点数量，减轻移动端压力
-            const initialCardCount = isMobile ? 18 : 30
-            const spawnInterval = isMobile ? 700 : 400
-            let zIndexCursor = 200
+                window.innerWidth <= 768;
+            const maxCards = isMobile ? 120 : 180;
+            const initialCardCount = isMobile ? 18 : 30;
+            const spawnInterval = isMobile ? 700 : 400;
+            let zIndexCursor = 200;
 
-            document.body.classList.toggle('is-mobile', isMobile)
+            document.body.classList.toggle('is-mobile', isMobile);
 
             function randomFrom(array) {
-                return array[Math.floor(Math.random() * array.length)]
+                return array[Math.floor(Math.random() * array.length)];
             }
 
             function clamp(value, min, max) {
-                return Math.min(Math.max(value, min), max)
+                return Math.min(Math.max(value, min), max);
             }
 
             function applyTransform(card, state) {
-                const scale = state.scale ?? 1
-                const translateX = state.translateX ?? 0
-                const translateY = state.translateY ?? 0
-                const angle = state.angle ?? 0
-                card.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale}) rotate(${angle}deg)`
+                const scale = state.scale ?? 1;
+                const translateX = state.translateX ?? 0;
+                const translateY = state.translateY ?? 0;
+                const angle = state.angle ?? 0;
+                card.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale}) rotate(${angle}deg)`;
             }
 
             function bringToFront(card) {
                 if (card === activeMaximizedCard) {
-                    card.style.zIndex = MAXIMIZED_LAYER
-                    return
+                    card.style.zIndex = MAXIMIZED_LAYER;
+                    return;
                 }
 
-                zIndexCursor += 1
+                zIndexCursor += 1;
                 if (activeMaximizedCard && zIndexCursor >= MAXIMIZED_LAYER) {
-                    zIndexCursor = MAXIMIZED_LAYER - 1
+                    zIndexCursor = MAXIMIZED_LAYER - 1;
                 }
 
-                card.style.zIndex = zIndexCursor
+                card.style.zIndex = zIndexCursor;
             }
 
             function setupCardInteractions(card) {
-                const header = card.querySelector('.card-header')
-                const closeBtn = card.querySelector('.control.close')
-                const minimizeBtn = card.querySelector('.control.minimize')
-                const maximizeBtn = card.querySelector('.control.maximize')
+                const header = card.querySelector('.card-header');
+                const closeBtn = card.querySelector('.control.close');
+                const minimizeBtn = card.querySelector('.control.minimize');
+                const maximizeBtn = card.querySelector('.control.maximize');
 
                 closeBtn.addEventListener('click', event => {
-                    event.stopPropagation()
-                    closeCard(card)
-                })
+                    event.stopPropagation();
+                    closeCard(card);
+                });
 
                 minimizeBtn.addEventListener('click', event => {
-                    event.stopPropagation()
-                    minimizeCard(card)
-                })
+                    event.stopPropagation();
+                    minimizeCard(card);
+                });
 
                 maximizeBtn.addEventListener('click', event => {
-                    event.stopPropagation()
-                    toggleMaximize(card)
-                })
+                    event.stopPropagation();
+                    toggleMaximize(card);
+                });
 
                 header.addEventListener('pointerdown', event => {
-                    if (event.pointerType === 'touch') return
-                    startDrag(event, card)
-                })
+                    if (event.pointerType === 'touch') return;
+                    startDrag(event, card);
+                });
 
                 card.addEventListener('pointerdown', () => {
-                    bringToFront(card)
-                })
+                    bringToFront(card);
+                });
 
                 header.addEventListener('dblclick', event => {
                     if (!event.target.closest('.control')) {
-                        toggleMaximize(card)
+                        toggleMaximize(card);
                     }
-                })
+                });
             }
 
             function closeCard(card) {
-                const state = cardStates.get(card)
-                if (!state || state.closing) return
+                const state = cardStates.get(card);
+                if (!state || state.closing) return;
                 if (card === activeMaximizedCard) {
-                    activeMaximizedCard = null
+                    activeMaximizedCard = null;
                 }
-                state.closing = true
-                state.scale = 0.1
-                card.style.opacity = '0'
-                applyTransform(card, state)
+                state.closing = true;
+                state.scale = 0.1;
+                card.style.opacity = '0';
+                applyTransform(card, state);
 
                 const handleTransitionEnd = event => {
                     if (event.propertyName === 'opacity') {
-                        card.removeEventListener('transitionend', handleTransitionEnd)
-                        card.remove()
+                        card.removeEventListener('transitionend', handleTransitionEnd);
+                        card.remove();
                     }
-                }
+                };
 
-                card.addEventListener('transitionend', handleTransitionEnd)
+                card.addEventListener('transitionend', handleTransitionEnd);
             }
 
             function minimizeCard(card) {
-                const state = cardStates.get(card)
-                if (!state || state.closing) return
+                const state = cardStates.get(card);
+                if (!state || state.closing) return;
 
-                // 最小化动画：缩小并淡出到底部，结束时移除节点释放内存
                 const runMinimize = () => {
-                    state.closing = true
-                    bringToFront(card)
-                    const bottom = Math.max(window.innerHeight - 24, 0)
+                    state.closing = true;
+                    bringToFront(card);
+                    const bottom = Math.max(window.innerHeight - 24, 0);
                     const targetLeft = clamp(
                         state.left,
                         16,
                         Math.max(window.innerWidth - card.offsetWidth - 16, 16)
-                    )
+                    );
 
-                    state.left = targetLeft
-                    state.top = bottom
-                    state.scale = 0.1
-                    state.angle = 0
-                    card.style.left = `${targetLeft}px`
-                    card.style.top = `${bottom}px`
-                    card.style.opacity = '0.35'
-                    applyTransform(card, state)
+                    state.left = targetLeft;
+                    state.top = bottom;
+                    state.scale = 0.1;
+                    state.angle = 0;
+                    card.style.left = `${targetLeft}px`;
+                    card.style.top = `${bottom}px`;
+                    card.style.opacity = '0.35';
+                    applyTransform(card, state);
 
                     const handleTransitionEnd = event => {
                         if (event.propertyName === 'transform') {
-                            card.removeEventListener('transitionend', handleTransitionEnd)
-                            card.remove()
+                            card.removeEventListener('transitionend', handleTransitionEnd);
+                            card.remove();
                         }
-                    }
+                    };
 
-                    card.addEventListener('transitionend', handleTransitionEnd)
-                }
+                    card.addEventListener('transitionend', handleTransitionEnd);
+                };
 
                 if (state.maximized) {
-                    activeMaximizedCard = null
-                    state.maximized = false
-                    card.classList.remove('maximized')
-                    card.style.borderRadius = '12px'
-                    state.left = 0
-                    state.top = 0
-                    state.scale = 1
-                    state.angle = 0
-                    applyTransform(card, state)
+                    activeMaximizedCard = null;
+                    state.maximized = false;
+                    card.classList.remove('maximized');
+                    card.style.borderRadius = '12px';
+                    state.left = 0;
+                    state.top = 0;
+                    state.scale = 1;
+                    state.angle = 0;
+                    applyTransform(card, state);
 
                     requestAnimationFrame(() => {
-                        requestAnimationFrame(runMinimize)
-                    })
-                    return
+                        requestAnimationFrame(runMinimize);
+                    });
+                    return;
                 }
 
-                runMinimize()
+                runMinimize();
             }
 
             function toggleMaximize(card) {
-                const state = cardStates.get(card)
-                if (!state || state.closing) return
+                const state = cardStates.get(card);
+                if (!state || state.closing) return;
 
                 if (state.maximized) {
-                    restoreFromMaximize(card, state)
+                    restoreFromMaximize(card, state);
                 } else {
-                    maximizeCard(card, state)
+                    maximizeCard(card, state);
                 }
             }
 
@@ -884,145 +857,144 @@
                     width: card.offsetWidth,
                     height: card.offsetHeight,
                     angle: state.angle ?? 0
-                }
+                };
 
-                card.classList.add('maximized')
-                card.style.left = '0px'
-                card.style.top = '0px'
-                card.style.width = `${window.innerWidth}px`
-                card.style.height = `${window.innerHeight}px`
-                card.style.borderRadius = '0'
+                card.classList.add('maximized');
+                card.style.left = '0px';
+                card.style.top = '0px';
+                card.style.width = `${window.innerWidth}px`;
+                card.style.height = `${window.innerHeight}px`;
+                card.style.borderRadius = '0';
 
-                state.left = 0
-                state.top = 0
-                state.scale = 1
-                state.angle = 0
-                applyTransform(card, state)
-                activeMaximizedCard = card
-                bringToFront(card)
-                state.maximized = true
+                state.left = 0;
+                state.top = 0;
+                state.scale = 1;
+                state.angle = 0;
+                applyTransform(card, state);
+                activeMaximizedCard = card;
+                bringToFront(card);
+                state.maximized = true;
             }
 
             function restoreFromMaximize(card, state) {
-                const previous = state.beforeMaximize
-                if (!previous) return
+                const previous = state.beforeMaximize;
+                if (!previous) return;
 
-                card.classList.remove('maximized')
-                card.style.left = `${previous.left}px`
-                card.style.top = `${previous.top}px`
-                card.style.width = `${previous.width}px`
-                card.style.height = `${previous.height}px`
-                card.style.borderRadius = '12px'
+                card.classList.remove('maximized');
+                card.style.left = `${previous.left}px`;
+                card.style.top = `${previous.top}px`;
+                card.style.width = `${previous.width}px`;
+                card.style.height = `${previous.height}px`;
+                card.style.borderRadius = '12px';
 
-                state.left = previous.left
-                state.top = previous.top
-                state.scale = previous.scale ?? 1
-                state.angle = previous.angle ?? state.angle ?? 0
-                applyTransform(card, state)
-                state.maximized = false
+                state.left = previous.left;
+                state.top = previous.top;
+                state.scale = previous.scale ?? 1;
+                state.angle = previous.angle ?? state.angle ?? 0;
+                applyTransform(card, state);
+                state.maximized = false;
                 if (activeMaximizedCard === card) {
-                    activeMaximizedCard = null
+                    activeMaximizedCard = null;
                 }
-                bringToFront(card)
-                state.lastPosition = { left: state.left, top: state.top }
+                bringToFront(card);
+                state.lastPosition = { left: state.left, top: state.top };
 
                 setTimeout(() => {
                     if (!state.maximized) {
-                        card.style.width = ''
-                        card.style.height = ''
-                        state.width = card.offsetWidth
-                        state.height = card.offsetHeight
+                        card.style.width = '';
+                        card.style.height = '';
+                        state.width = card.offsetWidth;
+                        state.height = card.offsetHeight;
                     }
-                }, 360)
+                }, 360);
             }
 
             function startDrag(event, card) {
-                const control = event.target.closest('.control')
-                if (control) return
+                const control = event.target.closest('.control');
+                if (control) return;
 
-                const state = cardStates.get(card)
-                if (!state || state.closing || state.maximized) return
+                const state = cardStates.get(card);
+                if (!state || state.closing || state.maximized) return;
 
-                // 鼠标拖拽使用 rAF 节流，避免频繁触发布局计算
-                event.preventDefault()
-                bringToFront(card)
+                event.preventDefault();
+                bringToFront(card);
 
-                const header = card.querySelector('.card-header')
-                card.classList.add('dragging')
-                header.classList.add('dragging')
+                const header = card.querySelector('.card-header');
+                card.classList.add('dragging');
+                header.classList.add('dragging');
 
-                state.dragging = true
-                state.dragOffsetX = event.clientX - state.left
-                state.dragOffsetY = event.clientY - state.top
+                state.dragging = true;
+                state.dragOffsetX = event.clientX - state.left;
+                state.dragOffsetY = event.clientY - state.top;
 
-                let dragFrame = null
-                let pendingLeft = state.left
-                let pendingTop = state.top
+                let dragFrame = null;
+                let pendingLeft = state.left;
+                let pendingTop = state.top;
 
                 const commitDrag = () => {
-                    dragFrame = null
-                    const maxLeft = Math.max(window.innerWidth - card.offsetWidth, 0)
-                    const maxTop = Math.max(window.innerHeight - card.offsetHeight, 0)
-                    state.left = clamp(pendingLeft, -card.offsetWidth * 0.4, maxLeft)
-                    state.top = clamp(pendingTop, -card.offsetHeight * 0.4, maxTop)
-                    card.style.left = `${state.left}px`
-                    card.style.top = `${state.top}px`
-                }
+                    dragFrame = null;
+                    const maxLeft = Math.max(window.innerWidth - card.offsetWidth, 0);
+                    const maxTop = Math.max(window.innerHeight - card.offsetHeight, 0);
+                    state.left = clamp(pendingLeft, -card.offsetWidth * 0.4, maxLeft);
+                    state.top = clamp(pendingTop, -card.offsetHeight * 0.4, maxTop);
+                    card.style.left = `${state.left}px`;
+                    card.style.top = `${state.top}px`;
+                };
 
                 const handlePointerMove = moveEvent => {
-                    if (!state.dragging) return
+                    if (!state.dragging) return;
 
-                    pendingLeft = moveEvent.clientX - state.dragOffsetX
-                    pendingTop = moveEvent.clientY - state.dragOffsetY
+                    pendingLeft = moveEvent.clientX - state.dragOffsetX;
+                    pendingTop = moveEvent.clientY - state.dragOffsetY;
                     if (dragFrame === null) {
-                        dragFrame = requestAnimationFrame(commitDrag)
+                        dragFrame = requestAnimationFrame(commitDrag);
                     }
-                }
+                };
 
                 const handlePointerUp = () => {
-                    state.dragging = false
-                    state.lastPosition = { left: state.left, top: state.top }
-                    card.classList.remove('dragging')
-                    header.classList.remove('dragging')
+                    state.dragging = false;
+                    state.lastPosition = { left: state.left, top: state.top };
+                    card.classList.remove('dragging');
+                    header.classList.remove('dragging');
                     if (dragFrame !== null) {
-                        cancelAnimationFrame(dragFrame)
-                        commitDrag()
+                        cancelAnimationFrame(dragFrame);
+                        commitDrag();
                     }
-                    document.removeEventListener('pointermove', handlePointerMove)
-                    document.removeEventListener('pointerup', handlePointerUp)
-                }
+                    document.removeEventListener('pointermove', handlePointerMove);
+                    document.removeEventListener('pointerup', handlePointerUp);
+                };
 
-                document.addEventListener('pointermove', handlePointerMove)
-                document.addEventListener('pointerup', handlePointerUp)
+                document.addEventListener('pointermove', handlePointerMove);
+                document.addEventListener('pointerup', handlePointerUp);
             }
 
             function createCard() {
-                const card = document.createElement('div')
-                card.className = 'card'
+                const card = document.createElement('div');
+                card.className = 'card';
 
-                const color = randomFrom(colors)
-                const angleRange = isMobile ? 6 : 10
-                const angle = (Math.random() - 0.5) * angleRange
-                const cardWidth = isMobile ? 180 : 220
-                const cardHeight = isMobile ? 130 : 140
-                const horizontalMargin = isMobile ? 12 : 16
-                const verticalMargin = isMobile ? 12 : 20
+                const color = randomFrom(colors);
+                const angleRange = isMobile ? 6 : 10;
+                const angle = (Math.random() - 0.5) * angleRange;
+                const cardWidth = isMobile ? 180 : 220;
+                const cardHeight = isMobile ? 130 : 140;
+                const horizontalMargin = isMobile ? 12 : 16;
+                const verticalMargin = isMobile ? 12 : 20;
                 const left =
                     horizontalMargin +
                     Math.random() *
-                        Math.max(window.innerWidth - cardWidth - horizontalMargin * 2, 0)
+                        Math.max(window.innerWidth - cardWidth - horizontalMargin * 2, 0);
                 const top =
                     verticalMargin +
                     Math.random() *
-                        Math.max(window.innerHeight - cardHeight - verticalMargin * 2, 0)
+                        Math.max(window.innerHeight - cardHeight - verticalMargin * 2, 0);
 
-                card.style.background = color
-                card.style.left = `${left}px`
-                card.style.top = `${top}px`
+                card.style.background = color;
+                card.style.left = `${left}px`;
+                card.style.top = `${top}px`;
                 if (activeMaximizedCard && zIndexCursor >= MAXIMIZED_LAYER - 2) {
-                    zIndexCursor = MAXIMIZED_LAYER - 2
+                    zIndexCursor = MAXIMIZED_LAYER - 2;
                 }
-                card.style.zIndex = ++zIndexCursor
+                card.style.zIndex = ++zIndexCursor;
 
                 card.innerHTML = `
                     <div class="card-header">
@@ -1034,7 +1006,7 @@
                         <div class="card-title">温馨提示</div>
                     </div>
                     <div class="card-body">${randomFrom(messages)}</div>
-                `
+                `;
 
                 const state = {
                     angle,
@@ -1046,58 +1018,53 @@
                     maximized: false,
                     closing: false,
                     lastPosition: { left, top }
-                }
+                };
 
-                cardStates.set(card, state)
-                applyTransform(card, state)
-                board.appendChild(card)
+                cardStates.set(card, state);
+                applyTransform(card, state);
+                board.appendChild(card);
 
-                state.width = card.offsetWidth
-                state.height = card.offsetHeight
+                state.width = card.offsetWidth;
+                state.height = card.offsetHeight;
 
                 requestAnimationFrame(() => {
-                    state.scale = 1
-                    applyTransform(card, state)
-                    card.style.opacity = '1'
-                })
+                    state.scale = 1;
+                    applyTransform(card, state);
+                    card.style.opacity = '1';
+                });
 
-                setupCardInteractions(card)
+                setupCardInteractions(card);
 
                 if (board.children.length > maxCards) {
-                    const oldest = board.firstElementChild
+                    const oldest = board.firstElementChild;
                     if (oldest && oldest !== card) {
-                        oldest.remove()
+                        oldest.remove();
                     }
                 }
             }
 
             for (let i = 0; i < initialCardCount; i++) {
-                setTimeout(createCard, i * (isMobile ? 60 : 40))
+                setTimeout(createCard, i * (isMobile ? 60 : 40));
             }
 
             setInterval(() => {
-                createCard()
-            }, spawnInterval)
+                createCard();
+            }, spawnInterval);
 
             window.addEventListener('resize', () => {
                 isMobile =
                     window.matchMedia('(pointer: coarse)').matches ||
-                    window.innerWidth <= 768
-                // 视口变化时重新切换移动端模式，并同步全屏卡片的宽高
-                document.body.classList.toggle('is-mobile', isMobile)
+                    window.innerWidth <= 768;
+                document.body.classList.toggle('is-mobile', isMobile);
 
                 document.querySelectorAll('.card.maximized').forEach(card => {
-                    card.style.width = `${window.innerWidth}px`
-                    card.style.height = `${window.innerHeight}px`
-                })
+                    card.style.width = `${window.innerWidth}px`;
+                    card.style.height = `${window.innerHeight}px`;
+                });
                 
-                // 重新调整canvas尺寸
                 resizeCanvas();
             });
         }
-        
-        // 页面加载完成后启动爱心特效
-        window.addEventListener('load', createHeartEffect);
     </script>
 </body>
 </html>
